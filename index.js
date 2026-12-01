@@ -1,50 +1,32 @@
-import { getConfig } from '@nera-static/plugin-utils'
-import path from 'node:path'
+// @nera-static/plugin-social-media-links — the site's social media links as
+// a navigation, with configurable icons.
+//
+// `getAppData` reads config/social-media-links.yaml from the site and writes
+// `app.socialMediaLinks` (the entries), `app.socialMediaLinksLabel` (the
+// label of the <nav>) and `app.socialMediaLinksNewTab`. The shipped template
+// renders them. Without a link, `app` is returned as it came. The hook is
+// synchronous; the config lives in src/.
+import { createLogger } from '@nera-static/plugin-utils/log'
+import { loadConfig } from './src/config.js'
 
-const DEFAULT_ARIA_LABEL = 'Social media'
-
-/**
- * Resolved per call rather than at module scope, so edits to
- * config/social-media-links.yaml are picked up without restarting
- * `npm run dev`.
- */
-function getHostConfig() {
-    return (
-        getConfig(
-            path.resolve(process.cwd(), 'config/social-media-links.yaml'),
-        ) || {}
-    )
-}
+const log = createLogger('plugin-social-media-links')
 
 /**
- * A list entry must be a mapping for the template to read `href` off it. A
- * dangling `-` in the YAML parses to `null`, which used to reach the template
- * and fail the whole render with `Cannot read properties of null`.
+ * Adds the three `socialMediaLinks…` keys to `app`, keeping everything else
+ * of it. A config without a usable link adds nothing.
+ *
+ * @param {{ app?: object }} [data]
+ * @returns {object} the new `app`
  */
-const isEntry = (entry) => entry !== null && typeof entry === 'object'
+export function getAppData({ app = {} } = {}) {
+    const config = loadConfig({ app, warn: log.warn })
 
-function getAppData(data) {
-    const config = getHostConfig()
-    const links = config?.social_media_links
-
-    if (!Array.isArray(links)) {
-        return data?.app ?? {}
-    }
-
-    const entries = links.filter(isEntry)
-
-    if (entries.length === 0) {
-        return data?.app ?? {}
-    }
+    if (config.social_media_links.length === 0) return app
 
     return {
-        ...data?.app,
-        socialMediaLinks: entries,
-        socialMediaLinksLabel: config.aria_label || DEFAULT_ARIA_LABEL,
-        // Only an explicit `false` turns it off, so an unconfigured site keeps
-        // the `target="_blank"` links it always had.
-        socialMediaLinksNewTab: config.open_in_new_tab !== false,
+        ...app,
+        socialMediaLinks: config.social_media_links,
+        socialMediaLinksLabel: config.aria_label,
+        socialMediaLinksNewTab: config.open_in_new_tab,
     }
 }
-
-export { getAppData }

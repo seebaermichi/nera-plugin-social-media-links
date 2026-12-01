@@ -22,6 +22,7 @@
         "bin",
         "config",
         "index.js",
+        "src",
         "views",
         "CHANGELOG.md"
     ],
@@ -65,9 +66,7 @@
     },
     "nera-stan": {
         "skip": {
-            "structure/plugin-tree": "temporary: src/ and the single bin come with the next commits",
-            "nera/hook-shape": "temporary: the hook is rewritten in the next commit",
-            "nera/test-no-chdir": "temporary: the tests move to test-utils in the next commit",
+            "structure/plugin-tree": "temporary: the single bin comes with the next commit",
             "structure/readme-outline": "temporary: the README is rewritten in the release commit",
             "structure/changelog-format": "temporary: the CHANGELOG is normalised in the release commit"
         }
