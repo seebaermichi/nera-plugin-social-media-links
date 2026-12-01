@@ -8,7 +8,6 @@
         ".": "./index.js"
     },
     "bin": {
-        "publish-template": "bin/publish-template.js",
         "nera-social-media-links": "bin/publish-template.js"
     },
     "scripts": {
@@ -66,7 +65,6 @@
     },
     "nera-stan": {
         "skip": {
-            "structure/plugin-tree": "temporary: the single bin comes with the next commit",
             "structure/readme-outline": "temporary: the README is rewritten in the release commit",
             "structure/changelog-format": "temporary: the CHANGELOG is normalised in the release commit"
         }

@@ -1,21 +1,15 @@
 #!/usr/bin/env node
 
-import { publishAllTemplates } from '@nera-static/plugin-utils'
-import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { publishAllTemplates } from '@nera-static/plugin-utils'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const sourceDir = path.resolve(__dirname, '../views/')
-const force = process.argv.includes('--force')
-
-// No `expectedPackageName` is passed. This script used to read the host's own
-// package.json and pass its name back in, which made validateNeraProject a
-// tautology (pkg.name === pkg.name) and let templates be published into any
-// directory at all. plugin-utils 1.2.0 validates the project *shape* instead.
-const success = publishAllTemplates({
+// Copies the templates under views/ into the site's vendor folder: on a
+// themed site theme/views/vendor/plugin-social-media-links/, else
+// views/vendor/…. An existing folder is left alone unless --force is passed.
+const published = publishAllTemplates({
     pluginName: 'plugin-social-media-links',
-    sourceDir,
-    force,
+    sourceDir: path.resolve(import.meta.dirname, '../views/'),
+    force: process.argv.includes('--force'),
 })
 
-process.exit(success ? 0 : 1)
+process.exit(published ? 0 : 1)

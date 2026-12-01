@@ -1,100 +1,36 @@
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
-import { execFileSync } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { listFiles, publishTemplateSuite } from '@nera-static/test-utils'
+import { ROOT, TEMPLATES, VIEWS } from './helpers.js'
 
-const REPO_ROOT = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    '..',
-)
-const SCRIPT_PATH = path.join(REPO_ROOT, 'bin/publish-template.js')
-const SOURCE_DIR = path.join(REPO_ROOT, 'views')
-const TEMPLATES = ['social-media-links.pug', 'fontawesome-cdn-link.pug']
+// `npx nera-social-media-links` (bin/publish-template.js): the fleet's
+// standard cases, run against the real bin in a temporary Nera project.
 
-// Runs the real bin script, so it also covers the argument parsing and the
-// validation the script actually performs — which is the point, given that
-// validation used to be a tautology.
-let testDir
-let templatesDir
-
-const run = (...args) =>
-    execFileSync('node', [SCRIPT_PATH, ...args], {
-        cwd: testDir,
-        stdio: 'pipe',
-    }).toString()
-
-beforeEach(() => {
-    testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nera-social-publish-'))
-    templatesDir = path.join(testDir, 'views/vendor/plugin-social-media-links')
-
-    // A real Nera project shape, which is what validateNeraProject checks for
-    // as of plugin-utils 1.2.0 (D4).
-    fs.writeFileSync(
-        path.join(testDir, 'package.json'),
-        JSON.stringify({ name: 'my-site' }),
-    )
-    fs.mkdirSync(path.join(testDir, 'config'), { recursive: true })
-    fs.writeFileSync(path.join(testDir, 'config/app.yaml'), 'lang: en\n')
-    fs.mkdirSync(path.join(testDir, 'pages'), { recursive: true })
+publishTemplateSuite({
+    root: ROOT,
+    pluginName: 'plugin-social-media-links',
+    templates: TEMPLATES,
 })
 
-afterEach(() => {
-    fs.rmSync(testDir, { recursive: true, force: true })
-})
-
-describe('Template publishing', () => {
-    it('publishes every template to the correct directory', () => {
-        run()
-
-        for (const file of TEMPLATES) {
-            expect(fs.existsSync(path.join(templatesDir, file))).toBe(true)
-        }
+describe('publish-template command', () => {
+    it('publishes every file under views/', () => {
+        expect(listFiles(VIEWS)).toEqual(TEMPLATES)
     })
 
-    it('ships every template it publishes', () => {
-        for (const file of TEMPLATES) {
-            expect(fs.existsSync(path.join(SOURCE_DIR, file))).toBe(true)
-        }
+    // A bin named `publish-template` collides in node_modules/.bin with any
+    // other package that claims the name, so the prefixed one is the only bin.
+    it('is the package bin, under the prefixed name only, and the npm script', () => {
+        const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8'))
+
+        expect(pkg.bin).toEqual({ 'nera-social-media-links': 'bin/publish-template.js' })
+        expect(pkg.scripts['publish-template']).toBe('node ./bin/publish-template.js')
     })
 
-    it('skips publishing when templates already exist', () => {
-        fs.mkdirSync(templatesDir, { recursive: true })
-        const target = path.join(templatesDir, 'social-media-links.pug')
-        fs.writeFileSync(target, 'mine')
+    // index.js imports src/, so a tarball without it fails on import.
+    it('ships the config, the entry point, src/ and the views with their bin', () => {
+        const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8'))
 
-        expect(run()).toMatch(/Skipping/i)
-        expect(fs.readFileSync(target, 'utf8')).toBe('mine')
-    })
-
-    it('overwrites existing templates when --force is passed', () => {
-        fs.mkdirSync(templatesDir, { recursive: true })
-        const target = path.join(templatesDir, 'social-media-links.pug')
-        fs.writeFileSync(target, 'mine')
-
-        run('--force')
-
-        expect(fs.readFileSync(target, 'utf8')).toBe(
-            fs.readFileSync(
-                path.join(SOURCE_DIR, 'social-media-links.pug'),
-                'utf8',
-            ),
-        )
-    })
-
-    it('refuses to publish outside a Nera project', () => {
-        // The old bin passed the host's own package name as
-        // expectedPackageName, so this check was `pkg.name === pkg.name` and
-        // templates could be published into any directory at all.
-        fs.rmSync(path.join(testDir, 'config/app.yaml'))
-        fs.rmSync(path.join(testDir, 'pages'), { recursive: true })
-        fs.writeFileSync(
-            path.join(testDir, 'package.json'),
-            JSON.stringify({ name: 'definitely-not-a-nera-project' }),
-        )
-
-        expect(() => run()).toThrow()
-        expect(fs.existsSync(templatesDir)).toBe(false)
+        expect(pkg.files).toEqual(['bin', 'config', 'index.js', 'src', 'views', 'CHANGELOG.md'])
     })
 })
