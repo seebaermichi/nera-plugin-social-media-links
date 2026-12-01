@@ -1,7 +1,7 @@
 {
     "name": "@nera-static/plugin-social-media-links",
-    "version": "2.3.1",
-    "description": "A plugin for the Nera static site generator to create social media links with configurable icons and styling.",
+    "version": "3.0.0",
+    "description": "A plugin for the Nera static site generator that renders a site's social media links as a navigation, with configurable icons.",
     "main": "index.js",
     "type": "module",
     "exports": {
@@ -62,11 +62,5 @@
         "husky": "^9.1.7",
         "pug": "^3.0.4",
         "vitest": "^5.0.0"
-    },
-    "nera-stan": {
-        "skip": {
-            "structure/readme-outline": "temporary: the README is rewritten in the release commit",
-            "structure/changelog-format": "temporary: the CHANGELOG is normalised in the release commit"
-        }
     }
 }

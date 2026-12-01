@@ -5,6 +5,63 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-02
+
+A major release because two things a site can call are gone: the command name `npx publish-template` and the template `fontawesome-cdn-link.pug`. For a site that uses neither and whose `config/social-media-links.yaml` holds only what the README documents, no action is needed: `app.socialMediaLinks`, `app.socialMediaLinksLabel`, `app.socialMediaLinksNewTab` and the markup the template renders are the same as in 2.3.1, and a template published before keeps working unchanged. See "Migration from v2.x" below.
+
+### Removed
+
+-   **BREAKING**: the command name `publish-template`. The package's only command is `nera-social-media-links` (there since 2.1.0), which does the same. The generic name collided in `node_modules/.bin` with every other package that claimed it. `nera add social-media-links` is not affected.
+-   **BREAKING**: the template `fontawesome-cdn-link.pug`, deprecated in 2.3.0 with its removal announced for 3.0.0. It loaded Font Awesome from `cdnjs.cloudflare.com`, a third-party request on every page view (GDPR; `privacy-third-party` in `nera check`). `npx nera-social-media-links` no longer publishes it. A copy an earlier version published into your site is not deleted, not even by `--force`, so an include of it keeps working until you remove the file.
+
+### Added
+
+-   `config/social-media-links.yaml` is read from the config folder as Nera passes it to the plugin (`app.folders.config`), `config/` by default. The plugin used to read `config/` only. In a build whose config folder is another one, a `social-media-links.yaml` left in `config/` is no longer found: no link is rendered, without a warning, as for a site that has no such file. Move the file into the config folder the build uses.
+-   Config checks: an unknown key (`label:`, also a name every JavaScript object inherits such as `constructor:`), an entry of `social_media_links` that is no mapping (a dangling `-`, a bare URL, a nested list), `social_media_links` that is no list, an `aria_label` that is no text or an empty or blank string (`aria_label: ""`), an `open_in_new_tab` that is neither `true` nor `false` (`open_in_new_tab: "no"`) and a file whose top level is no mapping each print a warning naming the plugin and `config/social-media-links.yaml`, and the default applies. All of these were silent before. To leave a key unset without a warning, remove it or leave its value empty (`aria_label:`).
+-   The npm script `publish-template` (`npm run publish-template` inside the package), as every Nera plugin with templates has it.
+
+### Changed
+
+-   Requires Node.js 22.12.0 or later (`engines` was `>=20.0.0`). This documents the real floor: `@nera-static/core`, which the plugin runs in, requires it since 4.17.0. `@nera-static/plugin-utils` is `^1.10.0` (was `^1.2.0`).
+-   An `aria_label` that is no text no longer reaches the page. Before, any value but an empty one was used as it stood: `aria_label: 5` labelled the `<nav>` "5", `aria_label: true` rendered `aria-label="aria-label"`, a list or a mapping was written out as JSON, and a string of blanks gave a label of blanks. Now each of these warns and the label is `Social media`. A label that is text is used exactly as written, as before.
+-   The template's `rel` attribute is written with single quotes in the Pug source, like every other Nera template. What it renders is byte for byte the same, so a site that published the template before has nothing to pick up.
+-   The shipped `config/social-media-links.yaml`: the commented-out example is indented with 4 spaces and three comments are reworded. Its keys and values are the same.
+-   The package entry exports only the hook `getAppData`; the config logic lives in `src/` (now in `files`). `LICENSE` is no longer listed in `files`; npm packs it regardless.
+-   Called with `app: null`, the hook hands that `null` back when there is no link (it returned `{}`); Nera always passes `app`.
+-   README follows the outline every Nera plugin README uses: installation with `nera add social-media-links`, key tables under Configuration, the "Use Cases" examples under Usage, the exact shape of the three `app` keys under Generated Output, a Warnings section, no Author and Links sections.
+-   `package.json`: the description is reworded.
+-   This file: the entries of 2.0.0 and 2.1.0 use the Keep a Changelog groups only (their wording is kept), and the 1.x entry carries the date of the repo's first commit (1.x was never on npm).
+-   Internal: the tests use `@nera-static/test-utils`, build a site through `@nera-static/core` and run the README's examples, and `npm run lint` runs `nera-stan`. `npm test` now runs the suite once; `npm run test:watch` watches.
+
+### Fixed
+
+-   A nested list among the entries of `social_media_links` is no longer taken for a link. An entry such as `- [Facebook, https://facebook.com/yourpage]` rendered an empty `<a>` without `href`, `title` or label, and a list made of such entries alone rendered a navigation of empty links. Such an entry is now left out like every other entry that is no mapping, with a warning that names its position.
+
+### Migration from v2.x
+
+1.  **Node.js**: run the build on Node 22.12.0 or later, as Nera itself (`@nera-static/core` 4.17.0 or later) requires.
+
+2.  **`npx publish-template`**: where a script, a README or your notes call it for this plugin, call the prefixed name:
+
+    ```bash
+    # before
+    npx publish-template
+    # after
+    npx nera-social-media-links
+    ```
+
+3.  **`fontawesome-cdn-link.pug`**: search your views for an include of it:
+
+    ```pug
+    include /vendor/plugin-social-media-links/fontawesome-cdn-link
+    ```
+
+    If there is none, nothing is to do. If there is one, the build keeps working as long as the copy in your `theme/views/vendor/plugin-social-media-links/` (or `views/vendor/…`) is there. A site that publishes the templates afresh (the vendor folder deleted, or not committed and so missing in a new clone) no longer gets the file, and the include then fails the build. Replace it with icons that need no third party, then delete the file: inline SVG in `icon` with `icon_raw: true`, or a self-hosted Font Awesome (copy its `css/` and `webfonts/` into `theme/assets/fontawesome/` and link `/fontawesome/css/all.min.css` from your layout; the `<i class="fab …">` entries then work as they are). The README's "Icons without a third-party request" has both.
+
+4.  **The config**: run a build and look for lines starting with `⚠️ plugin-social-media-links:`. Each names the key and what was used instead. The page changes only in two cases: an `aria_label` that is no text (the label becomes `Social media`; write the label as text, in quotes if it is a number) and a nested list among the links (it is left out; write the entry as a mapping with `name` and `href`). Every other warning names a value that had no effect before either.
+
+5.  **The published template** needs no update: its markup and class names are unchanged.
+
 ## [2.3.1] - 2026-11-19
 
 ### Fixed
@@ -146,7 +203,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   `vitest.config.js` drops the fleet-anomalous `testTimeout`
 -   `CHANGELOG.md` and `LICENSE` are now included in the published package
 
-### Migration Guide
+### Migration from v2.0
 
 **Check your icons if you re-publish templates.** This is treated as a minor
 release rather than a major one because `publishTemplates` skips a destination
@@ -168,13 +225,6 @@ social_media_links:
 
 ## [2.0.0] - 2025-07-19
 
-### Breaking Changes
-
--   **ES Module Migration**: Plugin now uses ES modules instead of CommonJS
--   **Node.js 18+ Required**: Updated minimum Node.js version to 18
--   **New Package Name**: Published as `@nera-static/plugin-social-media-links`
--   **Plugin Architecture**: Uses `getAppData()` instead of legacy plugin helper
-
 ### Added
 
 -   🎨 **BEM CSS Methodology**: Template uses semantic CSS classes (`.social-media-links__item`, etc.)
@@ -188,22 +238,21 @@ social_media_links:
 
 ### Changed
 
+-   **BREAKING**: **ES Module Migration**: Plugin now uses ES modules instead of CommonJS
+-   **BREAKING**: **Node.js 18+ Required**: Updated minimum Node.js version to 18
+-   **BREAKING**: **New Package Name**: Published as `@nera-static/plugin-social-media-links`
+-   **BREAKING**: **Plugin Architecture**: Uses `getAppData()` instead of legacy plugin helper
 -   **Configuration Structure**: Enhanced YAML configuration with better examples
 -   **Template Structure**: Semantic HTML with `<nav>`, `<ul>`, and proper accessibility
 -   **Icon Integration**: Modern FontAwesome icons with ARIA attributes
 -   **Error Handling**: Graceful handling of missing configurations
 -   **Package Metadata**: Updated keywords, description, and repository information
-
-### Technical
-
 -   **Plugin Utils Integration**: Uses `@nera-static/plugin-utils` v1.1.0
 -   **ES2024 Compatibility**: Modern JavaScript features and syntax
 -   **Nera v4.1.0+ Support**: Full compatibility with latest static site generator
 -   **Type Safety**: Better error handling and configuration validation
 
-### Migration Guide
-
-#### From v1.x to v2.0.0
+### Migration from v1.x
 
 1. **Update Installation**:
 
@@ -248,9 +297,9 @@ social_media_links:
 
 4. **Node.js Requirement**: Ensure Node.js 18+ is installed
 
-## [1.x] - Previous Versions
+## [1.0.0] - 2020-10-01
 
-### Features
+### Added
 
 -   Basic social media links generation
 -   FontAwesome icon integration
