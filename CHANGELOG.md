@@ -16,12 +16,12 @@ A major release because two things a site can call are gone: the command name `n
 
 ### Added
 
--   `config/social-media-links.yaml` is read from the config folder as Nera passes it to the plugin (`app.folders.config`), `config/` by default. The plugin used to read `config/` only. In a build whose config folder is another one, a `social-media-links.yaml` left in `config/` is no longer found: no link is rendered, without a warning, as for a site that has no such file. Move the file into the config folder the build uses.
 -   Config checks: an unknown key (`label:`, also a name every JavaScript object inherits such as `constructor:`), an entry of `social_media_links` that is no mapping (a dangling `-`, a bare URL, a nested list), `social_media_links` that is no list, an `aria_label` that is no text or an empty or blank string (`aria_label: ""`), an `open_in_new_tab` that is neither `true` nor `false` (`open_in_new_tab: "no"`) and a file whose top level is no mapping each print a warning naming the plugin and `config/social-media-links.yaml`, and the default applies. All of these were silent before. To leave a key unset without a warning, remove it or leave its value empty (`aria_label:`).
 -   The npm script `publish-template` (`npm run publish-template` inside the package), as every Nera plugin with templates has it.
 
 ### Changed
 
+-   `config/social-media-links.yaml` is read from the config folder as Nera passes it to the plugin (`app.folders.config`), `config/` by default. The plugin used to read `config/` only. In a build whose config folder is another one, a `social-media-links.yaml` left in `config/` is no longer found: no link is rendered, without a warning, as for a site that has no such file. Move the file into the config folder the build uses.
 -   Requires Node.js 22.12.0 or later (`engines` was `>=20.0.0`). This documents the real floor: `@nera-static/core`, which the plugin runs in, requires it since 4.17.0. `@nera-static/plugin-utils` is `^1.10.0` (was `^1.2.0`).
 -   An `aria_label` that is no text no longer reaches the page. Before, any value but an empty one was used as it stood: `aria_label: 5` labelled the `<nav>` "5", `aria_label: true` rendered `aria-label="aria-label"`, a list or a mapping was written out as JSON, and a string of blanks gave a label of blanks. Now each of these warns and the label is `Social media`. A label that is text is used exactly as written, as before.
 -   The template's `rel` attribute is written with single quotes in the Pug source, like every other Nera template. What it renders is byte for byte the same, so a site that published the template before has nothing to pick up.
@@ -58,9 +58,11 @@ A major release because two things a site can call are gone: the command name `n
 
     If there is none, nothing is to do. If there is one, the build keeps working as long as the copy in your `theme/views/vendor/plugin-social-media-links/` (or `views/vendor/…`) is there. A site that publishes the templates afresh (the vendor folder deleted, or not committed and so missing in a new clone) no longer gets the file, and the include then fails the build. Replace it with icons that need no third party, then delete the file: inline SVG in `icon` with `icon_raw: true`, or a self-hosted Font Awesome (copy its `css/` and `webfonts/` into `theme/assets/fontawesome/` and link `/fontawesome/css/all.min.css` from your layout; the `<i class="fab …">` entries then work as they are). The README's "Icons without a third-party request" has both.
 
-4.  **The config**: run a build and look for lines starting with `⚠️ plugin-social-media-links:`. Each names the key and what was used instead. The page changes only in two cases: an `aria_label` that is no text (the label becomes `Social media`; write the label as text, in quotes if it is a number) and a nested list among the links (it is left out; write the entry as a mapping with `name` and `href`). Every other warning names a value that had no effect before either.
+4.  **The config**: run a build and look for lines starting with `⚠️ plugin-social-media-links:`. Each names the key and what was used instead. A warning comes with a changed page only in two cases: an `aria_label` that is no text (the label becomes `Social media`; write the label as text, in quotes if it is a number) and a nested list among the links (it is left out; write the entry as a mapping with `name` and `href`). Every other warning names a value that had no effect before either.
 
-5.  **The published template** needs no update: its markup and class names are unchanged.
+5.  **A config folder other than `config/`**: only if your build reads its configuration from another folder (`app.folders.config`). The plugin now reads `social-media-links.yaml` from that folder and no longer from `config/`, so a file left in `config/` is not found and the links disappear without a warning. Move the file into the config folder the build uses.
+
+6.  **The published template** needs no update: its markup and class names are unchanged.
 
 ## [2.3.1] - 2026-11-19
 
