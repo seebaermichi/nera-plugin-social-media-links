@@ -7,7 +7,7 @@ export const ROOT = path.resolve(import.meta.dirname, '..')
 export const VIEWS = path.join(ROOT, 'views')
 
 /** Every file the plugin ships under views/, relative to it. */
-export const TEMPLATES = ['fontawesome-cdn-link.pug', 'social-media-links.pug']
+export const TEMPLATES = ['social-media-links.pug']
 
 /** The site's config file, as the hook looks for it. */
 export const CONFIG = 'config/social-media-links.yaml'
