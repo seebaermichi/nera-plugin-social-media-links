@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 import { publishAllTemplates } from '@nera-static/plugin-utils'
-import { fileURLToPath } from 'url'
-import path from 'path'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const sourceDir = path.resolve(__dirname, '../views/')

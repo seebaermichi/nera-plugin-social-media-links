@@ -1,5 +1,5 @@
 import { getConfig } from '@nera-static/plugin-utils'
-import path from 'path'
+import path from 'node:path'
 
 const DEFAULT_ARIA_LABEL = 'Social media'
 
@@ -11,7 +11,7 @@ const DEFAULT_ARIA_LABEL = 'Social media'
 function getHostConfig() {
     return (
         getConfig(
-            path.resolve(process.cwd(), 'config/social-media-links.yaml')
+            path.resolve(process.cwd(), 'config/social-media-links.yaml'),
         ) || {}
     )
 }

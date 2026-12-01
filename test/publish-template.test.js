@@ -1,13 +1,13 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
-import { execFileSync } from 'child_process'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 
 const REPO_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
-    '..'
+    '..',
 )
 const SCRIPT_PATH = path.join(REPO_ROOT, 'bin/publish-template.js')
 const SOURCE_DIR = path.join(REPO_ROOT, 'views')
@@ -33,7 +33,7 @@ beforeEach(() => {
     // as of plugin-utils 1.2.0 (D4).
     fs.writeFileSync(
         path.join(testDir, 'package.json'),
-        JSON.stringify({ name: 'my-site' })
+        JSON.stringify({ name: 'my-site' }),
     )
     fs.mkdirSync(path.join(testDir, 'config'), { recursive: true })
     fs.writeFileSync(path.join(testDir, 'config/app.yaml'), 'lang: en\n')
@@ -78,8 +78,8 @@ describe('Template publishing', () => {
         expect(fs.readFileSync(target, 'utf8')).toBe(
             fs.readFileSync(
                 path.join(SOURCE_DIR, 'social-media-links.pug'),
-                'utf8'
-            )
+                'utf8',
+            ),
         )
     })
 
@@ -91,7 +91,7 @@ describe('Template publishing', () => {
         fs.rmSync(path.join(testDir, 'pages'), { recursive: true })
         fs.writeFileSync(
             path.join(testDir, 'package.json'),
-            JSON.stringify({ name: 'definitely-not-a-nera-project' })
+            JSON.stringify({ name: 'definitely-not-a-nera-project' }),
         )
 
         expect(() => run()).toThrow()

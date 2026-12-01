@@ -12,8 +12,10 @@
         "nera-social-media-links": "bin/publish-template.js"
     },
     "scripts": {
-        "test": "vitest",
-        "lint": "eslint .",
+        "publish-template": "node ./bin/publish-template.js",
+        "lint": "nera-stan",
+        "test": "vitest run",
+        "test:watch": "vitest",
         "prepare": "husky"
     },
     "files": [
@@ -21,8 +23,7 @@
         "config",
         "index.js",
         "views",
-        "CHANGELOG.md",
-        "LICENSE"
+        "CHANGELOG.md"
     ],
     "keywords": [
         "nera",
@@ -47,17 +48,28 @@
     "publishConfig": {
         "access": "public"
     },
-    "dependencies": {
-        "@nera-static/plugin-utils": "^1.2.0"
-    },
+    "sideEffects": false,
     "engines": {
-        "node": ">=20.0.0"
+        "node": ">=22.12.0"
+    },
+    "dependencies": {
+        "@nera-static/plugin-utils": "^1.10.0"
     },
     "devDependencies": {
-        "eslint": "^10.7.0",
+        "@nera-static/core": "^4.20.0",
+        "@nera-static/stan": "^1.2.0",
+        "@nera-static/test-utils": "^1.1.0",
         "husky": "^9.1.7",
         "pug": "^3.0.4",
         "vitest": "^5.0.0"
     },
-    "sideEffects": false
+    "nera-stan": {
+        "skip": {
+            "structure/plugin-tree": "temporary: src/ and the single bin come with the next commits",
+            "nera/hook-shape": "temporary: the hook is rewritten in the next commit",
+            "nera/test-no-chdir": "temporary: the tests move to test-utils in the next commit",
+            "structure/readme-outline": "temporary: the README is rewritten in the release commit",
+            "structure/changelog-format": "temporary: the CHANGELOG is normalised in the release commit"
+        }
+    }
 }

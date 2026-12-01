@@ -1,14 +1,14 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import pug from 'pug'
-import { fileURLToPath } from 'url'
+import { fileURLToPath } from 'node:url'
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import { getAppData } from '../index.js'
 
 const REPO_ROOT = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
-    '..'
+    '..',
 )
 const TEMPLATE = path.join(REPO_ROOT, 'views/social-media-links.pug')
 
@@ -56,18 +56,18 @@ beforeEach(() => {
 describe('Social Media Links Plugin', () => {
     const mockAppData = () => ({ app: { title: 'Test Site' } })
 
-    it('should add social media links to app data', () => {
+    it('adds the social media links to app data', () => {
         const result = getAppData(mockAppData())
 
         expect(Array.isArray(result.socialMediaLinks)).toBe(true)
         expect(result.socialMediaLinks).toHaveLength(2)
     })
 
-    it('should preserve existing app data', () => {
+    it('preserves existing app data', () => {
         expect(getAppData(mockAppData()).title).toBe('Test Site')
     })
 
-    it('should include required properties for each social media link', () => {
+    it('includes the required properties for each social media link', () => {
         getAppData(mockAppData()).socialMediaLinks.forEach((link) => {
             expect(typeof link.name).toBe('string')
             expect(typeof link.href).toBe('string')
@@ -75,7 +75,7 @@ describe('Social Media Links Plugin', () => {
         })
     })
 
-    it('should handle missing config gracefully', () => {
+    it('leaves app untouched without a config file', () => {
         // Previously this test never removed the config, so it asserted
         // nothing. It now genuinely exercises the missing-file path.
         removeConfig()
@@ -109,7 +109,7 @@ describe('Social Media Links Plugin', () => {
                 '    href: https://f.example',
                 '  -',
                 '  - https://scalar.example',
-            ].join('\n')
+            ].join('\n'),
         )
 
         const app = getAppData(mockAppData())
@@ -138,7 +138,7 @@ describe('Social Media Links Plugin', () => {
         expect(getAppData(mockAppData()).socialMediaLinks).toHaveLength(2)
 
         writeConfig(
-            'social_media_links:\n  - name: Only\n    href: https://example.com\n'
+            'social_media_links:\n  - name: Only\n    href: https://example.com\n',
         )
 
         expect(getAppData(mockAppData()).socialMediaLinks).toHaveLength(1)
@@ -148,7 +148,7 @@ describe('Social Media Links Plugin', () => {
 describe('aria label', () => {
     it('defaults to "Social media"', () => {
         expect(getAppData({ app: {} }).socialMediaLinksLabel).toBe(
-            'Social media'
+            'Social media',
         )
     })
 
@@ -162,7 +162,7 @@ describe('aria label', () => {
         const html = render(getAppData({ app: {} }))
 
         expect(html).toContain(
-            '<nav class="social-media-links" aria-label="Social media">'
+            '<nav class="social-media-links" aria-label="Social media">',
         )
     })
 })
@@ -190,7 +190,7 @@ describe('open_in_new_tab', () => {
 describe('icon escaping', () => {
     it('escapes an icon value by default', () => {
         writeConfig(
-            'social_media_links:\n  - name: Evil\n    href: https://example.com\n    icon: <script>alert(1)</script>\n'
+            'social_media_links:\n  - name: Evil\n    href: https://example.com\n    icon: <script>alert(1)</script>\n',
         )
 
         const html = render(getAppData({ app: {} }))
@@ -216,7 +216,7 @@ describe('icon escaping', () => {
                 '  - name: Untrusted',
                 '    href: https://b.example',
                 '    icon: <img src=x onerror=alert(1)>',
-            ].join('\n')
+            ].join('\n'),
         )
 
         const html = render(getAppData({ app: {} }))
